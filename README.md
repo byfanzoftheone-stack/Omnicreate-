@@ -111,7 +111,7 @@ Or use:
 
 ### Frontend
 
-From `/home/runner/work/Omnicreate-/Omnicreate-/frontend`:
+From `frontend/`:
 
 ```bash
 npm install

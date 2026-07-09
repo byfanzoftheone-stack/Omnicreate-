@@ -16,7 +16,10 @@ def validate_output(output):
             return False, f"{key} must be a non-empty string"
 
     cost = output["cost"]
-    if isinstance(cost, bool) or not isinstance(cost, (int, float)) or cost < 0:
+    if isinstance(cost, bool):
+        return False, "cost must be a non-negative number"
+
+    if not isinstance(cost, (int, float)) or cost < 0:
         return False, "cost must be a non-negative number"
 
     if not isinstance(output["monetized"], bool):
