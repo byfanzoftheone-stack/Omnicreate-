@@ -7,7 +7,7 @@ export async function generateMusic(payload) {
     body: JSON.stringify(payload)
   });
 
-  if (!res.ok) throw new Error("API failed");
+  if (!res.ok) throw new Error(`API failed with status ${res.status}`);
 
   return await res.json();
 }
