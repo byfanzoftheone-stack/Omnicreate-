@@ -1,26 +1,30 @@
 import { useState } from "react";
+import { generateMusic } from "./api";
+
+const STYLE_TABS = ["cinematic", "drill", "trap", "lofi"];
 
 export default function App() {
-  const API = import.meta.env.VITE_API_URL;
-
-  const [style, setStyle] = useState("cinematic hip hop");
+  const [selectedTab, setSelectedTab] = useState(STYLE_TABS[0]);
+  const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [track, setTrack] = useState(null);
   const [error, setError] = useState(null);
 
   const generate = async () => {
+    const composedStyle = description.trim()
+      ? `${selectedTab} - ${description.trim()}`
+      : selectedTab;
+
     setLoading(true);
     setError(null);
     setTrack(null);
 
     try {
-      const res = await fetch(`${API}/api/generate-music`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ style })
+      const data = await generateMusic({
+        tab: selectedTab,
+        description: description.trim(),
+        style: composedStyle
       });
-
-      const data = await res.json();
 
       if (!data.track_id) {
         setError("Invalid response from engine");
@@ -30,21 +34,38 @@ export default function App() {
       setTrack(data);
     } catch (err) {
       setError("API connection failed");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   return (
     <div style={{ padding: 30, fontFamily: "Arial" }}>
       <h1>🎧 OmniCreate AI</h1>
 
-      {/* USER INPUT LAYER */}
-      <input
-        value={style}
-        onChange={(e) => setStyle(e.target.value)}
-        placeholder="Enter style (drill, cinematic, trap...)"
-        style={{ padding: 10, width: "100%", marginBottom: 10 }}
+      <div style={{ display: "flex", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
+        {STYLE_TABS.map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setSelectedTab(tab)}
+            disabled={loading}
+            style={{
+              padding: "8px 12px",
+              border: "1px solid #ccc",
+              background: selectedTab === tab ? "#111" : "#fff",
+              color: selectedTab === tab ? "#fff" : "#111"
+            }}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      <textarea
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        placeholder="Describe the vibe, instruments, tempo, or mood..."
+        style={{ padding: 10, width: "100%", marginBottom: 10, minHeight: 90 }}
       />
 
       <button onClick={generate} disabled={loading}>
