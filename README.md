@@ -77,3 +77,45 @@ This system evolves into:
 - saved history layer
 - scalable AI media pipeline
 
+---
+
+## RUNTIME PATH
+
+The production backend runtime is FastAPI.
+
+- Canonical backend app: `backend/main.py`
+- Compatibility import: `backend/app/main.py`
+- Canonical generation route: `POST /api/generate-music`
+- Frontend entrypoint: `frontend/src/App.jsx`
+
+Legacy experiments such as `backend/server.js` and `backend/ws_music.py` are not the deployment path for the production contract above.
+
+---
+
+## LOCAL SETUP
+
+### Backend
+
+From the repository root:
+
+```bash
+python -m pip install -r requirements.txt
+python -m uvicorn backend.main:app --reload
+```
+
+Or use:
+
+```bash
+./backend/start.sh
+```
+
+### Frontend
+
+From `/home/runner/work/Omnicreate-/Omnicreate-/frontend`:
+
+```bash
+npm install
+VITE_API_URL=http://127.0.0.1:8000 npm run dev
+```
+
+The frontend sends the selected `style` as JSON to `${VITE_API_URL}/api/generate-music` and renders the backend response, including `cost` and `monetized`.
