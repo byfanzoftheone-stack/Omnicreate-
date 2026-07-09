@@ -49,6 +49,8 @@ export default function App() {
             key={tab}
             onClick={() => setSelectedTab(tab)}
             disabled={loading}
+            aria-pressed={selectedTab === tab}
+            aria-label={loading ? `Select ${tab} style (generation in progress)` : `Select ${tab} style`}
             style={{
               padding: "8px 12px",
               border: "1px solid #ccc",
