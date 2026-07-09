@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { generateMusic } from "./api";
+import { DEFAULT_STYLE } from "./constants";
 
 function isTrackResponse(data) {
   return (
@@ -15,7 +16,7 @@ function isTrackResponse(data) {
 
 export default function Dashboard() {
   const [result, setResult] = useState(null);
-  const [style, setStyle] = useState("cinematic hip hop");
+  const [style, setStyle] = useState(DEFAULT_STYLE);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 

@@ -16,6 +16,7 @@ def validate_output(output):
             return False, f"{key} must be a non-empty string"
 
     cost = output["cost"]
+    # bool is a subclass of int in Python, so reject it before numeric validation.
     if isinstance(cost, bool):
         return False, "cost must be a non-negative number"
 

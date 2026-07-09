@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DEFAULT_STYLE } from "./constants";
 
 const API = import.meta.env.VITE_API_URL?.trim() || "";
 
@@ -18,7 +19,7 @@ function isTrackResponse(data) {
 }
 
 export default function App() {
-  const [style, setStyle] = useState("cinematic hip hop");
+  const [style, setStyle] = useState(DEFAULT_STYLE);
   const [loading, setLoading] = useState(false);
   const [track, setTrack] = useState(null);
   const [error, setError] = useState(null);
