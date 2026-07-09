@@ -31,7 +31,7 @@ export default function App() {
 
       setTrack(data);
     } catch (err) {
-      setError("API connection failed");
+      setError(err.message || "API connection failed");
     } finally {
       setLoading(false);
     }
@@ -47,7 +47,6 @@ export default function App() {
             key={tab}
             onClick={() => setSelectedTab(tab)}
             disabled={loading}
-            aria-pressed={selectedTab === tab}
             aria-label={`Select ${tab} style`}
             style={{
               padding: "8px 12px",
@@ -64,6 +63,7 @@ export default function App() {
       <textarea
         value={description}
         onChange={(e) => setDescription(e.target.value)}
+        aria-label="Music description"
         placeholder="Describe the vibe, instruments, tempo, or mood..."
         style={{ padding: 10, width: "100%", marginBottom: 10, minHeight: 90 }}
       />
