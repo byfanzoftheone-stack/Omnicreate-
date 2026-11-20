@@ -32,6 +32,15 @@ Sanity check margins once a provider is chosen: provider cost per track must be 
 - [ ] Create Stripe products/prices; set `STRIPE_SECRET_KEY`, `STRIPE_PRICE_CREATOR`, `STRIPE_PRICE_STUDIO` in Railway (never in git).
 - [ ] Rotate any keys ever pasted into chats or repos; set `ADMIN_TOKEN`, `ALLOWED_ORIGINS`, `TRUST_PROXY`.
 - [ ] Persist usage/keys in a database (usage counters are in-memory and reset on restart).
-- [ ] Add Stripe webhook to issue API keys after payment (not yet built).
+- [x] Stripe webhook issues API keys after payment (`POST /api/stripe/webhook`, see below). Untested against live Stripe; tested with locally signed payloads.
+- [ ] Point the Stripe dashboard webhook at `/api/stripe/webhook` (events: checkout.session.completed, customer.subscription.deleted, invoice.payment_failed, charge.refunded) and set `STRIPE_WEBHOOK_SECRET`.
 - [ ] Terms of service, privacy policy, refund policy.
 - [ ] Review `LAUNCH.md` copy, then set `LIVE_OUTBOUND_APPROVED=true` yourself and post manually.
+
+## Webhook -> license keys
+- `backend/license_webhook.py` is a vendored copy of the shared module (verifies the signature over RAW bytes, 5 min tolerance, idempotent by event id).
+- Tier comes only from the server-side map `STRIPE_PRICE_CREATOR` -> creator, `STRIPE_PRICE_STUDIO` -> studio; checkout sessions set `metadata[price_id]`. Unknown prices issue nothing.
+- Only the sha256 of each key is stored (`LICENSE_DB`); the plaintext waits in an outbox for human delivery. Nothing is emailed automatically.
+- The API-key gate accepts `OMNICREATE_API_KEYS` keys first, then issued keys; revoked keys are rejected.
+- Owner delivery: `python backend/license_admin.py pending` (prints plaintext: protect it), send the key yourself, then `python backend/license_admin.py delivered <hash> --approver "Name"`.
+- Limits: JSON file store is single-process; use a persistent volume. Live checkout is still blocked by `GENERATION_PROVIDER=stub` and `LIVE_OUTBOUND_APPROVED`.

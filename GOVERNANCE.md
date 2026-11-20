@@ -18,3 +18,5 @@ Principle: a human approves anything that spends money, publishes, or messages p
 - `backend/ws_music.py` and `backend/app/main.py` are unused legacy/stub files (the former is broken).
 - `node_modules/` and `dist/` were previously committed; they are now untracked.
 - Waitlist emails are personal data: add a privacy policy and never email them without consent and approval.
+
+Key issuance: `/api/stripe/webhook` verifies Stripe signatures, stores key hashes only, and queues plaintext for human-approved delivery (`backend/license_admin.py`); it never sends email or calls Stripe. Events are audited as `license.*` without keys.

@@ -4,6 +4,7 @@ import time
 
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from agents.input_agent import process_input
@@ -11,6 +12,7 @@ from agents.processor_agent import run_generation
 from agents.auditor_agent import validate_output
 from guardrails import audit, env_flag, hash_id, limiter, read_audit
 import monetization as mon
+import licensing
 
 app = FastAPI(title="OmniCreate API")
 
@@ -111,6 +113,13 @@ def checkout(body: CheckoutIn, request: Request):
     if body.tier not in mon.TIERS or body.tier == "free":
         raise HTTPException(400, "Unknown tier")
     return mon.create_checkout(body.tier, body.success_url, body.cancel_url)
+
+
+@app.post("/api/stripe/webhook")
+async def stripe_webhook(request: Request):
+    raw = await request.body()  # RAW bytes: a parsed body breaks signature verification
+    status, body = licensing.get_lw().handle(raw, request.headers.get("stripe-signature"))
+    return JSONResponse(body, status_code=status)
 
 
 @app.get("/api/admin/audit")

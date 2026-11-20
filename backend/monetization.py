@@ -37,6 +37,11 @@ def resolve_tier(api_key):
     for key, tier in _api_keys().items():
         if hmac.compare_digest(key.encode(), api_key.encode()):
             return tier, "key:" + hash_id(key)
+    # Keys issued by the Stripe webhook (hash-only store). Env keys are checked first.
+    import licensing
+    tier = licensing.validate_key(api_key)
+    if tier:
+        return tier, "key:" + hash_id(api_key)
     return None, None
 
 
@@ -82,6 +87,7 @@ def create_checkout(tier: str, success_url: str, cancel_url: str) -> dict:
     body = urllib.parse.urlencode({
         "mode": "subscription", "success_url": success_url, "cancel_url": cancel_url,
         "line_items[0][price]": price, "line_items[0][quantity]": "1",
+        "metadata[price_id]": price,  # read by the webhook; tier comes from the server-side price map
     }).encode()
     req = urllib.request.Request("https://api.stripe.com/v1/checkout/sessions", data=body,
                                  headers={"Authorization": f"Bearer {secret}"})
