@@ -5,6 +5,7 @@ import time
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from agents.input_agent import process_input
@@ -48,7 +49,7 @@ def require_admin(token):
 @app.post("/api/generate-music")
 async def generate_music(request: Request, x_api_key: str = Header(default=None)):
     ip_hash = rate_limit(request, "generate")
-    tier, caller = mon.resolve_tier(x_api_key)
+    tier, caller = await run_in_threadpool(mon.resolve_tier, x_api_key)  # may hit the license DB
     if tier is None:
         audit("auth.invalid_key", ip=ip_hash)
         raise HTTPException(401, "Invalid API key")
@@ -118,7 +119,13 @@ def checkout(body: CheckoutIn, request: Request):
 @app.post("/api/stripe/webhook")
 async def stripe_webhook(request: Request):
     raw = await request.body()  # RAW bytes: a parsed body breaks signature verification
-    status, body = licensing.get_lw().handle(raw, request.headers.get("stripe-signature"))
+    try:
+        lw = await run_in_threadpool(licensing.get_lw)
+    except licensing.LicenseNotConfigured:
+        audit("license.webhook_unconfigured")
+        return JSONResponse({"error": "license_store_not_configured"}, status_code=503)
+    # The transactional store is synchronous: keep it off the event loop.
+    status, body = await run_in_threadpool(lw.handle, raw, request.headers.get("stripe-signature"))
     return JSONResponse(body, status_code=status)
 
 

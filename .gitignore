@@ -31,4 +31,5 @@ backend/data/*.jsonl
 backend/data/*.log
 
 backend/data/licenses.json
+backend/data/*.sqlite*
 backend/data/*.tmp
