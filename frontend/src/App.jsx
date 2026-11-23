@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { generateMusic } from "./api";
+import Pricing from "./Pricing";
 
 const STYLE_TABS = ["cinematic", "drill", "trap", "lofi"];
 
@@ -9,6 +10,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [track, setTrack] = useState(null);
   const [error, setError] = useState(null);
+  const [apiKey, setApiKey] = useState("");
 
   const generate = async () => {
     const composedStyle = description.trim()
@@ -20,9 +22,7 @@ export default function App() {
     setTrack(null);
 
     try {
-      const data = await generateMusic({
-        style: composedStyle
-      });
+      const data = await generateMusic({ style: composedStyle }, apiKey.trim());
 
       if (!data.track_id) {
         setError("Invalid response from engine");
@@ -68,6 +68,15 @@ export default function App() {
         style={{ padding: 10, width: "100%", marginBottom: 10, minHeight: 90 }}
       />
 
+      <input
+        type="password"
+        value={apiKey}
+        onChange={(e) => setApiKey(e.target.value)}
+        aria-label="API key (optional)"
+        placeholder="API key (optional, paid tiers)"
+        style={{ display: "block", padding: 8, marginBottom: 10, width: "100%" }}
+      />
+
       <button onClick={generate} disabled={loading}>
         {loading ? "Generating..." : "Generate Beat"}
       </button>
@@ -92,6 +101,8 @@ export default function App() {
           </pre>
         </div>
       )}
+
+      <Pricing />
     </div>
   );
 }

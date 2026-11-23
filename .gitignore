@@ -25,3 +25,11 @@ venv/
 # local temp
 tmp/
 temp/
+
+# runtime data (leads, audit log, usage) - never commit
+backend/data/*.jsonl
+backend/data/*.log
+
+backend/data/licenses.json
+backend/data/*.sqlite*
+backend/data/*.tmp
