@@ -73,7 +73,7 @@ async def generate_music(request: Request, x_api_key: str = Header(default=None)
     result = run_generation(data)  # 2. processor agent
     t = mon.TIERS[tier]
     result["cost"] = t["cost_per_generation"]
-    result["monetized"] = t["price_usd_month"] > 0
+    result["monetized"] = tier != "free"
     result["simulated"] = os.environ.get("GENERATION_PROVIDER", "stub") == "stub"
 
     valid, audit_error = validate_output(result)  # 3. auditor agent
@@ -86,7 +86,7 @@ async def generate_music(request: Request, x_api_key: str = Header(default=None)
 
 @app.get("/api/pricing")
 def pricing():
-    return {"currency": "USD", "tiers": mon.TIERS}
+    return {"currency": "USD", "tiers": mon.public_tiers()}
 
 
 class WaitlistIn(BaseModel):

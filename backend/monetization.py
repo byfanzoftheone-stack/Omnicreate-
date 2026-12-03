@@ -8,12 +8,31 @@ import urllib.request
 
 from guardrails import DATA_DIR, audit, hash_id, outbound_approved, _lock
 
-# Tier definitions. Prices are DEFAULTS - owner should change before charging anyone.
+# Tier definitions. Display names, prices and quotas follow the-one-foundation/os/pricing.json. Tier ids and the
+# STRIPE_PRICE_<TIER> env var names are unchanged so existing license keys/webhooks keep working: id "creator" is shown
+# as Plus, id "studio" (no pricing.json equivalent) is hidden from customers. This is a HEAVY provider: Plus is not sold
+# yet, so it has NO price (price_usd_month None) and create_checkout refuses it. monthly_generations / cost_per_generation
+# are per-tier usage limits in a different unit than the plan's monthly AI requests and are left as they were;
+# quota_text is display text only.
 TIERS = {
-    "free": {"name": "Free", "price_usd_month": 0, "monthly_generations": 5, "cost_per_generation": 0.0},
-    "creator": {"name": "Creator", "price_usd_month": 19, "monthly_generations": 100, "cost_per_generation": 0.19},
-    "studio": {"name": "Studio", "price_usd_month": 79, "monthly_generations": 600, "cost_per_generation": 0.13},
+    "free": {"name": "Free", "price_usd_month": 0, "monthly_generations": 5, "cost_per_generation": 0.0,
+             "quota_text": "20 AI requests/mo, 3 heavy actions/mo, bring-your-own key unlimited"},
+    "creator": {"name": "Plus", "price_usd_month": None, "monthly_generations": 100, "cost_per_generation": 0.19,
+                "status": "waitlist", "quota_text": "Coming, waitlist"},
+    "studio": {"name": "Studio", "price_usd_month": None, "monthly_generations": 600, "cost_per_generation": 0.13,
+               "hidden": True},
 }
+
+
+def public_tiers() -> dict:
+    """Customer-facing tiers: hidden tiers omitted; internal limits/costs not exposed (display text only)."""
+    out = {}
+    for key, t in TIERS.items():
+        if t.get("hidden"):
+            continue
+        out[key] = {k: t[k] for k in ("name", "price_usd_month", "status", "quota_text") if k in t}
+    return out
+
 
 _usage = {}  # (caller_id, month) -> count  (in-memory; swap for a DB before scaling)
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$")
@@ -74,6 +93,9 @@ def create_checkout(tier: str, success_url: str, cancel_url: str) -> dict:
     """Stub by default. Live Stripe Checkout only if ALL are true:
     STRIPE_SECRET_KEY + STRIPE_PRICE_<TIER> set, LIVE_OUTBOUND_APPROVED=true, and the
     generation engine is a real provider (GENERATION_PROVIDER != 'stub')."""
+    t = TIERS.get(tier)
+    if not t or t.get("price_usd_month") is None:  # no price, no checkout (heavy provider: Plus is waitlist-only)
+        return {"mode": "blocked", "message": "This plan is not on sale yet. Join the waitlist."}
     secret = os.environ.get("STRIPE_SECRET_KEY", "")
     price = os.environ.get(f"STRIPE_PRICE_{tier.upper()}", "")
     provider = os.environ.get("GENERATION_PROVIDER", "stub")

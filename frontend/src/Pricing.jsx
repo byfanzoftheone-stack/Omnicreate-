@@ -43,9 +43,13 @@ export default function Pricing() {
         {Object.entries(tiers).map(([key, t]) => (
           <div key={key} style={{ border: "1px solid #ccc", padding: 16, minWidth: 180 }}>
             <h3>{t.name}</h3>
-            <p><b>${t.price_usd_month}</b> / month</p>
-            <p>{t.monthly_generations} generations / month</p>
-            {key !== "free" && <button onClick={() => choose(key)}>Choose {t.name}</button>}
+            {t.price_usd_month === null || t.price_usd_month === undefined ? (
+              <p><b>Coming, waitlist</b></p>
+            ) : (
+              <p><b>{t.price_usd_month === 0 ? "Free" : `$${t.price_usd_month} / month`}</b></p>
+            )}
+            {t.quota_text && key === "free" && <p>{t.quota_text}</p>}
+            {key !== "free" && t.price_usd_month > 0 && <button onClick={() => choose(key)}>Choose {t.name}</button>}
           </div>
         ))}
       </div>

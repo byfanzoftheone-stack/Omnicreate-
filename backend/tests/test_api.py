@@ -56,7 +56,7 @@ def test_rate_limit_429():
 def test_waitlist_and_checkout_stub():
     assert c.post("/api/waitlist", json={"email": "a@b.co"}).status_code == 200
     assert c.post("/api/waitlist", json={"email": "bad"}).status_code == 400
-    assert c.post("/api/checkout", json={"tier": "creator"}).json()["mode"] == "stub"
+    assert c.post("/api/checkout", json={"tier": "creator"}).json()["mode"] == "blocked"  # Plus has no price yet
 
 
 def test_admin_audit_gated():
