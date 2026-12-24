@@ -1,7 +1,7 @@
 # OmniCreate AI — System Contract
 
 ## CORE PURPOSE
-This system is a production-ready AI media generation platform.
+This system is an AI media generation platform, being built toward production. Live payments stay off until the generation engine is finished (see `GOVERNANCE.md`).
 
 It is NOT a demo.
 It is NOT a UI experiment.
